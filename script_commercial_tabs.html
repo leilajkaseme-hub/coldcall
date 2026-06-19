@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Script d’appel commercial</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --panel: #101010;
+      --panel-soft: #161616;
+      --text: #f5f5f5;
+      --muted: #a8a8a8;
+      --line: rgba(255, 255, 255, 0.12);
+      --accent-soft: rgba(255, 255, 255, 0.08);
+      --success: #35d07f;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(255, 255, 255, 0.10), transparent 32%),
+        radial-gradient(circle at top right, rgba(53, 208, 127, 0.10), transparent 28%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, SF Pro Display, SF Pro Text, Helvetica Neue, Arial, sans-serif;
+      line-height: 1.6;
+      padding: 28px;
+    }
+
+    .page {
+      width: min(1060px, 100%);
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: 42px 0 28px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 6vw, 72px);
+      line-height: 0.96;
+      letter-spacing: -0.06em;
+      font-weight: 900;
+    }
+
+    .subtitle {
+      max-width: 720px;
+      margin: 22px auto 0;
+      color: var(--muted);
+      font-size: clamp(16px, 2vw, 19px);
+    }
+
+    .shell {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(18px);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(18px);
+    }
+
+    .tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 180ms ease;
+    }
+
+    .tab:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .tab.active {
+      color: #050505;
+      background: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 10px 28px rgba(255, 255, 255, 0.12);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.18);
+    }
+
+    .language-label {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .copy-btn {
+      border: 1px solid var(--line);
+      background: var(--accent-soft);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 180ms ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .content {
+      padding: clamp(22px, 4vw, 46px);
+    }
+
+    .panel { display: none; }
+
+    .panel.active {
+      display: block;
+      animation: fadeIn 220ms ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 26px;
+      font-size: clamp(22px, 3vw, 32px);
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      background: var(--success);
+      border-radius: 50%;
+      box-shadow: 0 0 24px rgba(53, 208, 127, 0.9);
+      flex: none;
+    }
+
+    .script {
+      display: grid;
+      gap: 14px;
+    }
+
+    .line {
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px 18px 17px;
+    }
+
+    .speaker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+
+    .speaker.natalia::before,
+    .speaker.prospect::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .speaker.natalia::before { background: #ffffff; }
+    .speaker.prospect::before { background: var(--success); }
+
+    .text {
+      color: #f1f1f1;
+      font-size: clamp(16px, 1.8vw, 18px);
+    }
+
+    .placeholder {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .note {
+      margin-top: 28px;
+      padding: 20px;
+      background: rgba(53, 208, 127, 0.08);
+      border: 1px solid rgba(53, 208, 127, 0.22);
+      border-radius: 22px;
+      color: #d9ffe9;
+      font-size: 15px;
+    }
+
+    .note strong { color: #ffffff; }
+
+    footer {
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+      padding: 26px 8px 0;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 14px; }
+      .hero { padding-top: 26px; }
+      .tabs { grid-template-columns: 1fr; position: static; }
+      .toolbar { justify-content: center; text-align: center; }
+      .line { border-radius: 18px; }
+    }
+
+    @media print {
+      body { background: #ffffff; color: #000000; padding: 0; }
+      .hero, .tabs, .toolbar, footer { display: none; }
+      .shell, .line, .note {
+        box-shadow: none;
+        border-color: #dddddd;
+        background: #ffffff;
+        color: #000000;
+      }
+      .panel { display: block; page-break-after: always; }
+      .text, .speaker, .note { color: #000000; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="eyebrow">Script commercial</div>
+      <h1>Website & support client</h1>
+      <p class="subtitle">Un script simple, clean et naturel pour contacter des businesses locaux sans sonner trop vendeur.</p>
+    </section>
+
+    <section class="shell">
+      <div class="tabs" role="tablist" aria-label="Choix de langue">
+        <button class="tab active" role="tab" aria-selected="true" aria-controls="fr" id="tab-fr" data-tab="fr">Français</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="pt" id="tab-pt" data-tab="pt">Português</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="language-label" id="current-language">Version française</div>
+        <button class="copy-btn" id="copy-button" type="button">Copier le script</button>
+      </div>
+
+      <div class="content">
+        <article class="panel active" id="fr" role="tabpanel" aria-labelledby="tab-fr">
+          <h2 class="section-title"><span class="dot"></span>Version française</h2>
+
+          <div class="script" data-script="fr">
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Bonjour, c’est Natalia. Je parle bien avec <span class="placeholder">[NOM DU BUSINESS]</span> ?</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Oui, c’est ça.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Parfait. Désolée de vous déranger, c’est très rapide. J’ai entendu de bonnes choses sur votre business et je voulais vous poser une petite question. Vous travaillez bien dans <span class="placeholder">[TYPE DE BUSINESS]</span>, c’est ça ?</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Oui, exactement.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Super. Moi je travaille avec des sites internet et des systèmes de support client pour les businesses locaux. Je contacte quelques businesses dans la région parce que je pense sincèrement que ça pourrait marcher très bien pour vous.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Juste pour mieux comprendre, vous avez déjà un site internet simple et professionnel où les clients peuvent voir vos services, vos horaires, vos contacts et demander des informations ou prendre rendez vous ?</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Non, pas vraiment.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Je comprends. Et quand vous êtes occupés, vous arrivez toujours à répondre aux appels et aux messages des clients ?</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Pas toujours.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Oui, justement, c’est là que je vois une vraie opportunité. Ce que je fais, c’est créer un site internet professionnel pour le business, et je peux aussi ajouter un système de support client automatique qui répond aux clients, récupère les demandes, aide avec les rendez vous et évite de perdre des opportunités quand personne ne peut répondre.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Honnêtement, je pense que ça pourrait vraiment très bien fonctionner pour votre business, parce que vous avez déjà de la demande. Le problème, c’est que si quelqu’un appelle ou envoie un message et n’a pas de réponse, souvent il va simplement contacter un autre business.</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Oui, c’est vrai.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Exactement. Et je ne veux pas prendre trop de votre temps. En ce moment, je travaille avec quelques businesses à un prix plus accessible, parce que je veux créer de bons exemples et obtenir de bons résultats. Est ce que ça aurait du sens que je prépare une idée simple pour votre business et que je vous montre à quoi ça pourrait ressembler ?</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Peut être. Ça coûte combien ?</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Ça dépend de ce dont vous avez besoin. Ça peut être seulement un site internet simple, ou un site avec un support client automatique. Mais avant de parler de prix, je préfère d’abord comprendre votre business et vous montrer une idée concrète. Si vous avez 10 minutes aujourd’hui ou demain, je peux vous expliquer rapidement ce que je ferais pour vous.</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Oui, pourquoi pas.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Parfait. Qu’est ce qui vous arrange le mieux, aujourd’hui en fin d’après midi ou demain matin ?</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Demain matin.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Super. Alors on fait comme ça pour demain matin. Juste pour être sûre de ne pas parler à la mauvaise personne, c’est bien avec vous que je dois voir ce genre de décision ?</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Oui, c’est avec moi.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Parfait. Merci beaucoup pour votre temps. On se parle demain alors. Bonne journée.</div></div>
+          </div>
+
+          <div class="note"><strong>Phrase clé :</strong> “Juste pour être sûre de ne pas parler à la mauvaise personne, c’est bien avec vous que je dois voir ce genre de décision ?”</div>
+        </article>
+
+        <article class="panel" id="pt" role="tabpanel" aria-labelledby="tab-pt">
+          <h2 class="section-title"><span class="dot"></span>Versão portuguesa</h2>
+
+          <div class="script" data-script="pt">
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Olá, fala a Natalia. Estou a ligar para o <span class="placeholder">[NOME DO NEGÓCIO]</span>, certo?</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Sim, é.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Perfeito. Desculpe incomodar, é só uma coisa rápida. Ouvi falar bem do vosso negócio e queria fazer uma pergunta rápida. Vocês trabalham com <span class="placeholder">[TIPO DE NEGÓCIO]</span>, certo?</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Sim, é isso.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Ótimo. Eu trabalho com websites e sistemas de atendimento ao cliente para negócios locais. Estou a contactar alguns negócios da zona porque acho sinceramente que isto podia funcionar muito bem para vocês.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Só para eu perceber melhor, vocês já têm um website simples e profissional onde os clientes conseguem ver os serviços, horários, contactos e pedir informações ou fazer uma marcação?</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Não, não temos.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Percebo. E quando estão ocupados, conseguem responder sempre às chamadas e mensagens dos clientes?</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Nem sempre.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Pois, é exatamente aí que vejo uma oportunidade. O que eu faço é criar um website profissional para o negócio, e também posso adicionar um sistema de atendimento automático que responde aos clientes, capta pedidos, ajuda com marcações e evita que vocês percam oportunidades quando ninguém consegue responder.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Para ser sincera, acho que isto podia funcionar mesmo muito bem para o vosso negócio, porque vocês já têm procura. O problema é que, se uma pessoa liga ou manda mensagem e não recebe resposta, muitas vezes vai procurar outro negócio.</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Sim, faz sentido.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Exato. E eu não quero tomar muito do seu tempo. Neste momento estou a trabalhar com alguns negócios por um preço mais acessível, porque quero criar bons exemplos e bons resultados. Acha que fazia sentido eu preparar uma ideia simples para o vosso negócio e mostrar como podia ficar?</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Talvez. Quanto custa?</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Depende do que for preciso. Pode ser só um website simples, ou um website com atendimento automático. Mas antes de falar em preço, prefiro perceber o vosso negócio e mostrar uma ideia concreta. Se tiver 10 minutos hoje ou amanhã, posso explicar rapidamente o que faria para vocês.</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Sim, pode ser.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Perfeito. O que funciona melhor para si, hoje ao fim da tarde ou amanhã de manhã?</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Amanhã de manhã.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Ótimo. Então combinamos amanhã de manhã. Só para eu não falar com a pessoa errada, é consigo que devo tratar deste tipo de decisão, certo?</div></div>
+            <div class="line"><div class="speaker prospect">Prospect</div><div class="text">Sim, é comigo.</div></div>
+            <div class="line"><div class="speaker natalia">Natalia</div><div class="text">Perfeito. Muito obrigada pelo seu tempo. Falamos amanhã então. Tenha um bom dia.</div></div>
+          </div>
+
+          <div class="note"><strong>Frase chave:</strong> “Só para eu não falar com a pessoa errada, é consigo que devo tratar deste tipo de decisão, certo?”</div>
+        </article>
+      </div>
+    </section>
+
+    <footer>Script prêt à lire sur téléphone, tablette et ordinateur.</footer>
+  </main>
+
+  <script>
+    const tabs = document.querySelectorAll(".tab");
+    const panels = document.querySelectorAll(".panel");
+    const languageLabel = document.getElementById("current-language");
+    const copyButton = document.getElementById("copy-button");
+
+    const labels = { fr: "Version française", pt: "Versão portuguesa" };
+
+    function getActivePanel() {
+      return document.querySelector(".panel.active");
+    }
+
+    function switchTab(targetId) {
+      tabs.forEach((tab) => {
+        const isActive = tab.dataset.tab === targetId;
+        tab.classList.toggle("active", isActive);
+        tab.setAttribute("aria-selected", isActive ? "true" : "false");
+      });
+
+      panels.forEach((panel) => {
+        panel.classList.toggle("active", panel.id === targetId);
+      });
+
+      languageLabel.textContent = labels[targetId];
+      copyButton.textContent = "Copier le script";
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => switchTab(tab.dataset.tab));
+    });
+
+    copyButton.addEventListener("click", async () => {
+      const activePanel = getActivePanel();
+      const scriptText = activePanel.innerText.replace(/\n{3,}/g, "\n\n").trim();
+
+      try {
+        await navigator.clipboard.writeText(scriptText);
+        copyButton.textContent = "Copié";
+        setTimeout(() => { copyButton.textContent = "Copier le script"; }, 1800);
+      } catch (error) {
+        copyButton.textContent = "Copie impossible";
+      }
+    });
+  </script>
+</body>
+</html>
